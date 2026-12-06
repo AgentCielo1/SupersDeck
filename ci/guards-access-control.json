@@ -126,6 +126,27 @@
       "find": "  const sameUnit =\n",
       "replace": "  const sameUnit = true ||\n",
       "expect": "does not lend the draft's reporter details to a link for a different apartment"
+    },
+    {
+      "name": "safeNextPath: a ?next= value must never leave this site or run as a script",
+      "file": "src/lib/safe-next-path.ts",
+      "find": "    return new URL(path, SAME_SITE).href === first.href ? path : fallback;",
+      "replace": "    return raw;",
+      "expect": "rejects script and data schemes"
+    },
+    {
+      "name": "/auth/callback: the old inline same-site check let '/%09/evil.example' redirect off-site",
+      "file": "src/app/auth/callback/route.ts",
+      "find": "  const next = safeNextPath(url.searchParams.get(\"next\"));",
+      "replace": "  const rawNext = url.searchParams.get(\"next\") ?? \"/\";\n  const next =\n    rawNext.startsWith(\"/\") &&\n    !rawNext.startsWith(\"//\") &&\n    !rawNext.includes(\"@\") &&\n    !rawNext.includes(\"\\\\\")\n      ? rawNext\n      : \"/\";",
+      "expect": "never redirects off-site after exchanging the code"
+    },
+    {
+      "name": "/login must pass ?next= through safeNextPath before navigating",
+      "file": "src/app/login/page.tsx",
+      "find": "      router.push(safeNextPath(params.get(\"next\")));",
+      "replace": "      router.push(params.get(\"next\") || \"/\");",
+      "expect": "only navigates to ?next= through safeNextPath"
     }
   ]
 }

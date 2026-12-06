@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
+import { safeNextPath } from "@/lib/safe-next-path";
 
 // =============================================================================
 //  /login — email/password, magic link, or password reset
@@ -73,7 +74,9 @@ export default function LoginPage() {
         return;
       }
       const params = new URLSearchParams(window.location.search);
-      router.push(params.get("next") || "/");
+      // Never navigate to ?next= as given: a "javascript:" value would run on
+      // this origin right after sign-in. See src/lib/safe-next-path.ts.
+      router.push(safeNextPath(params.get("next")));
       router.refresh();
       return;
     }

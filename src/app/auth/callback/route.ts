@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { safeNextPath } from "@/lib/safe-next-path";
 
 // =============================================================================
 //  GET /auth/callback?code=...
@@ -13,16 +14,10 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  // Only follow same-site paths — anything else ("//evil.com", "https://…",
-  // "/\evil.com", "/a@b") would make this an open redirect.
-  const rawNext = url.searchParams.get("next") ?? "/";
-  const next =
-    rawNext.startsWith("/") &&
-    !rawNext.startsWith("//") &&
-    !rawNext.includes("@") &&
-    !rawNext.includes("\\")
-      ? rawNext
-      : "/";
+  // Only follow same-site paths. The inline check this replaces passed
+  // "/%09/evil.example": the URL parser strips the tab and lands on
+  // "//evil.example", another host. See src/lib/safe-next-path.ts.
+  const next = safeNextPath(url.searchParams.get("next"));
 
   if (!code) {
     return NextResponse.redirect(new URL("/login?error=missing_code", request.url));
